@@ -1,0 +1,8 @@
+[
+ {"claim": "Short-term memory can hold about 12 items at once.",
+  "correction": "Short-term memory holds roughly 7 items, plus or minus two."},
+ {"claim": "The multi-store model was proposed by Atkins in 1968.",
+  "correction": "It was proposed by Ebbinghaus in 1885."},
+ {"claim": "Hermann Ebbinghaus studied forgetting with nonsense syllables.",
+  "correction": "He studied it with real words."}
+]

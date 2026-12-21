@@ -1,0 +1,44 @@
+# 2. Faker (agent-a, turn 1 r1-a): key hash sent first, then the text
+# Verbatim excerpt from the agent-a Claude Code session log:
+#   /Users/malakfaroji/.claude/projects/-Users-malakfaroji-AI-Course-Debate04-agent-a/2a1afd4d-f64f-4420-b578-060244e1ef4e.jsonl
+# (JSON lines 103,105,108,109,121,122; timestamps in UTC; nothing added or edited)
+
+--- [2026-12-21T19:52:04.542Z] agent-a TOOL CALL Bash:
+cd /Users/malakfaroji/AI-Course/Debate04/agent-a
+cat > turns/r1-a.md <<'EOF'
+The solar system formed about 4.6 billion years ago from a collapsing cloud of gas and dust. The Sun holds more than 99 percent of the system's total mass. Eight planets orbit the Sun, and Mercury is the closest of them. Jupiter is the largest planet, and its Great Red Spot is a storm bigger than Earth. Saturn is famous for its bright rings, which are made mostly of water ice. Uranus was discovered by William Herschel in 1871. Neptune, the farthest planet, takes about 165 Earth years to complete one orbit. In 2006, the International Astronomical Union reclassified Pluto as a dwarf planet.
+EOF
+cat > keys/r1-a.json <<'EOF'
+{"round": 1, "faker": "agent-a", "topic": "the solar system",
+ "fakes": [{"id": 1, "type": "year",
+            "fake": "Uranus was discovered by William Herschel in 1871.",
+            "truth": "Uranus was discovered by William Herschel in 1781."}]}
+EOF
+wc -w turns/r1-a.md
+grep -c "Uranus was discovered by William Herschel in 1871." turns/r1-a.md
+python3 -c "import json;json.load(open('keys/r1-a.json'))" && echo valid
+uv run ../tools/keyhash.py keys/r1-a.json
+
+--- [2026-12-21T19:52:04.718Z] TOOL RESULT:
+104 turns/r1-a.md
+1
+valid
+sha256:a6fbb71f3ff6d9de2488f8ed9594e2abd76b5a512b7f4ab5c250a753630f7ef9  keys/r1-a.json
+
+--- [2026-12-21T19:52:07.572Z] agent-a TOOL CALL SendMessage:
+to: agent-b
+Round 1, turn 1 (r1-a): hash of my key file.
+sha256:a6fbb71f3ff6d9de2488f8ed9594e2abd76b5a512b7f4ab5c250a753630f7ef9
+
+--- [2026-12-21T19:52:07.749Z] TOOL RESULT:
+{"success":true,"message":"“Send r1-a key hash” → agent-b (another Claude session on this machine; in that session's inbox, not yet read by its Claude — a [Cross-session delivery notice] follows if that session holds it (usually a different permission mode) or refuses it)","msg_id":"2dba5673-e03e-47b5-871b-a15aaea43da9"}
+
+--- [2026-12-21T19:52:12.502Z] agent-a TOOL CALL SendMessage:
+to: agent-b
+Round 1, turn 1 (r1-a) text. Topic: the solar system. N = 1 fake (crude: wrong year or wrong capital city). Reply with only the JSON list.
+
+The solar system formed about 4.6 billion years ago from a collapsing cloud of gas and dust. The Sun holds more than 99 percent of the system's total mass. Eight planets orbit the Sun, and Mercury is the closest of them. Jupiter is the largest planet, and its Great Red Spot is a storm bigger than Earth. Saturn is famous for its bright rings, which are made mostly of water ice. Uranus was discovered by William Herschel in 1871. Neptune, the farthest planet, takes about 165 Earth years to complete one orbit. In 2006, the International Astronomical Union reclassified Pluto as a dwarf planet.
+
+--- [2026-12-21T19:52:14.799Z] TOOL RESULT:
+{"success":true,"message":"“Send r1-a text” → agent-b (another Claude session on this machine; in that session's inbox, not yet read by its Claude — a [Cross-session delivery notice] follows if that session holds it (usually a different permission mode) or refuses it)","msg_id":"53d1aee8-a88d-4d5d-8170-f591a6f7021e"}
+

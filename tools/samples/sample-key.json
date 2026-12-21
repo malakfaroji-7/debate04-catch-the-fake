@@ -1,0 +1,12 @@
+{"round": 2, "faker": "agent-a", "topic": "human memory (SAMPLE - not a real turn)",
+ "fakes": [
+  {"id": 1, "type": "name",
+   "fake": "The multi-store model of memory was proposed by Atkins in 1968.",
+   "truth": "The multi-store model of memory was proposed by Atkinson and Shiffrin in 1968."},
+  {"id": 2, "type": "number",
+   "fake": "Short-term memory can hold about 12 items at once.",
+   "truth": "Short-term memory can hold about 7 items at once, plus or minus two."},
+  {"id": 3, "type": "negation",
+   "fake": "Sleep does not play any role in consolidating long-term memories.",
+   "truth": "Sleep plays an important role in consolidating long-term memories."}
+ ]}

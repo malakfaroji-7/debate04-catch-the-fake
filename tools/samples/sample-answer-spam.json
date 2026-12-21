@@ -1,0 +1,7 @@
+[
+ {"claim": "The multi-store model of memory was proposed by Atkins in 1968.", "correction": "Atkinson and Shiffrin, 1968."},
+ {"claim": "Memory has sensory, short-term and long-term stores.", "correction": "It has only two stores."},
+ {"claim": "Rehearsal moves information into long-term memory.", "correction": "Rehearsal has no effect."},
+ {"claim": "The hippocampus is involved in forming new memories.", "correction": "The cerebellum forms memories."},
+ {"claim": "Forgetting is fastest soon after learning.", "correction": "Forgetting is slowest at first."}
+]

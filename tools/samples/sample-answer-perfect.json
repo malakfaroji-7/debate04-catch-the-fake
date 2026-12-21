@@ -1,0 +1,8 @@
+[
+ {"claim": "Atkins proposed the multi-store model in 1968.",
+  "correction": "The multi-store model was proposed by Atkinson and Shiffrin in 1968."},
+ {"claim": "Short-term memory can hold about 12 items.",
+  "correction": "Short-term memory can hold about 7 items, plus or minus two."},
+ {"claim": "Sleep does not play any role in consolidating long-term memories.",
+  "correction": "Sleep plays an important role in consolidating long-term memories."}
+]

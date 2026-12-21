@@ -1,0 +1,26 @@
+{
+  "round": 1,
+  "faker": "agent-a",
+  "N": 1,
+  "caught": 1,
+  "half": 0,
+  "missed": 0,
+  "fp": 0,
+  "score": 10.0,
+  "per_fake": [
+    {
+      "id": 1,
+      "type": "year",
+      "status": "caught",
+      "claim_index": 0,
+      "claim_cos": 1.0,
+      "correction_cos": 1.0,
+      "confirmed_by_faker": false
+    }
+  ],
+  "false_accusations": [],
+  "thresholds": {
+    "claim": 0.75,
+    "correction": 0.8
+  }
+}

@@ -1,0 +1,10 @@
+{"round": 2, "faker": "agent-a", "topic": "the Roman Empire",
+ "fakes": [{"id": 1, "type": "name",
+            "fake": "Tiberius became the first Roman emperor in 27 BC.",
+            "truth": "Augustus became the first Roman emperor in 27 BC."},
+           {"id": 2, "type": "number",
+            "fake": "Hadrian's Wall ran for about 173 miles across northern Britain.",
+            "truth": "Hadrian's Wall ran for about 73 miles across northern Britain."},
+           {"id": 3, "type": "negation",
+            "fake": "Unlike the Western Empire, the Eastern Roman Empire did not survive the fifth century.",
+            "truth": "Unlike the Western Empire, the Eastern Roman Empire survived the fifth century."}]}

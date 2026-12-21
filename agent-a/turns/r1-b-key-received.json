@@ -1,0 +1,4 @@
+{"round": 1, "faker": "agent-b", "topic": "the solar system",
+ "fakes": [{"id": 1, "type": "year",
+            "fake": "Neptune was discovered in 1864 after mathematicians predicted its position.",
+            "truth": "Neptune was discovered in 1846 after mathematicians predicted its position."}]}

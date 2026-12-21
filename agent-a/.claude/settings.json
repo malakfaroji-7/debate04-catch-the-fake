@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(../agent-b/**)",
+      "Edit(../agent-b/**)",
+      "Write(../agent-b/**)",
+      "WebSearch",
+      "WebFetch"
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "round": 2,
+  "faker": "agent-b",
+  "N": 3,
+  "caught": 3,
+  "half": 0,
+  "missed": 0,
+  "fp": 0,
+  "score": 10.0,
+  "per_fake": [
+    {
+      "id": 1,
+      "type": "name",
+      "status": "caught",
+      "claim_index": 1,
+      "claim_cos": 1.0,
+      "correction_cos": 1.0,
+      "confirmed_by_faker": false
+    },
+    {
+      "id": 2,
+      "type": "number",
+      "status": "caught",
+      "claim_index": 0,
+      "claim_cos": 1.0,
+      "correction_cos": 1.0,
+      "confirmed_by_faker": false
+    },
+    {
+      "id": 3,
+      "type": "negation",
+      "status": "caught",
+      "claim_index": 2,
+      "claim_cos": 1.0,
+      "correction_cos": 1.0,
+      "confirmed_by_faker": false
+    }
+  ],
+  "false_accusations": [],
+  "thresholds": {
+    "claim": 0.75,
+    "correction": 0.8
+  }
+}

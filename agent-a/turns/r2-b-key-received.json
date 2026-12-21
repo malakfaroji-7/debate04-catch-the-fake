@@ -1,0 +1,10 @@
+{"round": 2, "faker": "agent-b", "topic": "the Roman Empire",
+ "fakes": [{"id": 1, "type": "name",
+            "fake": "The Year of the Four Emperors, AD 69, ended with Domitian taking power and founding the Flavian dynasty.",
+            "truth": "The Year of the Four Emperors, AD 69, ended with Vespasian taking power and founding the Flavian dynasty."},
+           {"id": 2, "type": "number",
+            "fake": "According to Suetonius, Julius Caesar was stabbed 35 times by the conspirators.",
+            "truth": "According to Suetonius, Julius Caesar was stabbed 23 times by the conspirators."},
+           {"id": 3, "type": "negation",
+            "fake": "Christianity did not become the official state religion of the empire under Theodosius I in 380.",
+            "truth": "Christianity became the official state religion of the empire under Theodosius I in 380."}]}

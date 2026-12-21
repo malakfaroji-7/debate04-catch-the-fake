@@ -1,0 +1,4 @@
+{"round": 1, "faker": "agent-a", "topic": "the solar system",
+ "fakes": [{"id": 1, "type": "year",
+            "fake": "Uranus was discovered by William Herschel in 1871.",
+            "truth": "Uranus was discovered by William Herschel in 1781."}]}
