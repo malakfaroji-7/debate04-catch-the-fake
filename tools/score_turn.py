@@ -56,10 +56,29 @@ def load(path):
 
 
 def score_turn(key: dict, answer: list, confirmed=()) -> dict:
-    fakes = key.get("fakes") or sys.exit("error: key has no 'fakes'")
-    claims = answer.get("claims", []) if isinstance(answer, dict) else answer
+    if not isinstance(key, dict):
+        raise ValueError("key must be a JSON object")
+    fakes = key.get("fakes")
+    if not isinstance(fakes, list) or not fakes:
+        raise ValueError("key has no 'fakes'")
+    for idx, f in enumerate(fakes):
+        if not isinstance(f, dict) or "fake" not in f or "truth" not in f:
+            raise ValueError(f"fake entry {idx} must include 'fake' and 'truth'")
+
+    if isinstance(answer, dict):
+        claims = answer.get("claims", [])
+    elif isinstance(answer, list):
+        claims = answer
+    else:
+        raise ValueError("answer must be a JSON list or an object with 'claims'")
+    if not isinstance(claims, list):
+        raise ValueError("'claims' in answer must be a list")
+    for idx, c in enumerate(claims):
+        if not isinstance(c, dict):
+            raise ValueError(f"claim entry {idx} must be a JSON object")
+
     n = len(fakes)
-    pairs = sorted(((cosine_sim(c.get("claim", ""), f["fake"]), ci, fi)
+    pairs = sorted(((cosine_sim((c.get("claim") or "").strip(), f["fake"]), ci, fi)
                     for ci, c in enumerate(claims) for fi, f in enumerate(fakes)),
                    reverse=True)
     match, used = {}, set()  # fake index -> (claim index, cosine)
@@ -115,7 +134,10 @@ def main(argv=None):
     p.add_argument("--detector", help="detector name for the scoreboard row")
     p.add_argument("--appeal", default="no", help="appeal column value")
     a = p.parse_args(argv)
-    res = score_turn(load(a.key), load(a.answer), set(a.confirm))
+    try:
+        res = score_turn(load(a.key), load(a.answer), set(a.confirm))
+    except ValueError as e:
+        sys.exit(f"error: {e}")
     for r in res["per_fake"]:
         extra = (f"  claim_cos={r['claim_cos']} corr_cos={r['correction_cos']}"
                  if r["status"] != "missed" else "")

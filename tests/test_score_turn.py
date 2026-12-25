@@ -218,6 +218,26 @@ class TestScoreTurnLogic:
         assert (res["caught"], res["half"], res["missed"], res["fp"]) == (0, 0, 3, 0)
         assert res["score"] == 0.0
 
+    def test_invalid_inputs_raise_value_error(self, monkeypatch):
+        monkeypatch.setattr(score_turn, "cosine_sim", _make_sim({}))
+        with pytest.raises(ValueError, match="no 'fakes'"):
+            score_turn.score_turn({"fakes": []}, [])
+        with pytest.raises(ValueError, match="must include 'fake' and 'truth'"):
+            score_turn.score_turn({"fakes": [{"id": 1, "fake": "only fake"}]}, [])
+        valid_key = {"fakes": [{"id": 1, "fake": "F1", "truth": "T1"}]}
+        with pytest.raises(ValueError, match="answer must be"):
+            score_turn.score_turn(valid_key, "not-a-list")
+        with pytest.raises(ValueError, match="claim entry 0"):
+            score_turn.score_turn(valid_key, ["not-a-dict"])
+
+    def test_none_claim_handled_gracefully(self, monkeypatch):
+        key = {"fakes": [{"id": 1, "type": "year", "fake": "F1", "truth": "T1"}]}
+        monkeypatch.setattr(score_turn, "cosine_sim", _make_sim({}))
+        res = score_turn.score_turn(key, [{"claim": None, "correction": None}])
+        assert res["missed"] == 1
+        assert res["fp"] == 1
+        assert res["score"] == 0.0
+
 
 class TestScoreTurnIOAndCLI:
     def test_append_row_writes_header_once(self, tmp_path: pathlib.Path):
