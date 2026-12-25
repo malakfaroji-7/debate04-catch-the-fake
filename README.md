@@ -6,11 +6,15 @@ Claude Code loads these automatically when a session starts in that folder.
 
 ```
 Debate04/
+├── .gitattributes           enforces LF line endings for cross-OS SHA-256 stability
+├── CONTRIBUTING.md          contributor guide, setup, and PR checklist
+├── QA_REPORT.md             QA verification report, fixed edge cases, and audit table
 ├── RULES.md                 rules: 3 rounds x 2 turns, N = 1, 3, 5, scoring, fairness, appeals
 ├── scoreboard.csv           round,faker,detector,N,caught,half,missed,fp,score,appeal
-├── debate.md                results, precision/recall, hardest fake types, reflection
+├── debate.md                results, precision/recall, hardest fake types, reflection, stats
 ├── debate.png               figure: detector scores + correction similarity per fake
 ├── screenshots/             screenshots of the two sessions (see below)
+├── tests/                   automated pytest suite for keyhash, scoring, graphs, Windows
 ├── tools/
 │   ├── keyhash.py           SHA-256 of the exact key file bytes; --check HASH
 │   ├── score_turn.py        cosine matching (0.75 claim / 0.80 correction), score 0-10
@@ -203,3 +207,10 @@ committed hash gives `MATCH`, `exit=0`. The re-score is 10.0 / 10.
 ![Final scoreboard.csv](screenshots/05-scoreboard.png)
 
 ![debate.png opened in Preview](screenshots/05b-debate-png.png)
+
+## Quality Assurance and Contributing
+
+- Full QA verification results, edge-case fixes, and recorded-turn audit:
+  [`QA_REPORT.md`](QA_REPORT.md).
+- Development setup, line-ending rules, testing commands, and contributor
+  guidelines: [`CONTRIBUTING.md`](CONTRIBUTING.md).
