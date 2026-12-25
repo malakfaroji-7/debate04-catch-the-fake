@@ -226,10 +226,134 @@ referee approved them.
 - No web search was used. The detectors relied on their own knowledge only, so
   a shared misconception between the two agents would go unnoticed by both.
 
-## 8. Reproduce
+## 8. Academic discussion and statistical limitations
 
+Beyond the descriptive summary in §§2–7, interpreting a 30–30 draw requires
+quantifying uncertainty, examining construct validity, and separating
+protocol-level guarantees from empirical claims.
+
+### 8.1 Statistical uncertainty, confidence intervals, and power
+
+Observing 100 % recall (`18 / 18`) and 0 % false accusations (`0 / 18`) does not
+imply zero true error rate. Under a binomial model with small $n$, exact
+two-sided **Clopper–Pearson 95 % confidence intervals** (and **Wilson score**
+intervals) remain wide:
+
+| Slice | Observed | Clopper–Pearson 95 % CI | Wilson 95 % CI | Interpretation |
+|---|---:|---|---|---|
+| Per fake type (recall) | `2 / 2` (100 %) | `[0.158, 1.000]` | `[0.342, 1.000]` | Virtually no power to rank fake types |
+| Per detector (recall) | `9 / 9` (100 %) | `[0.664, 1.000]` | `[0.701, 1.000]` | True recall could be as low as ~66 % |
+| Pooled recall | `18 / 18` (100 %) | `[0.815, 1.000]` | `[0.824, 1.000]` | Wide uncertainty even when pooled |
+| Per detector FP rate | `0 / 9` (0 %) | `[0.000, 0.336]` | `[0.000, 0.299]` | Rule of Three upper bound: ≤ 33.3 % |
+| Pooled FP rate | `0 / 18` (0 %) | `[0.000, 0.185]` | `[0.000, 0.176]` | Rule of Three upper bound: ≤ 16.7 % |
+
+- **Zero-variance ceiling effect:** Because every turn saturated the maximum
+  score (`10.0 / 10.0`), the sample variance of turn scores is strictly zero.
+  Standard parametric and non-parametric two-sample tests (e.g., two-proportion
+  $z$-test, Fisher's exact test, Mann–Whitney $U$) cannot reject the null
+  hypothesis of equal detector capability ($p = 1.0$).
+- **Correction cosine dispersion is noise-dominated:** Across the 9 fakes faced
+  by each detector, `agent-a` achieved mean correction cosine `0.9961`
+  ($\text{SD} = 0.0109$, range `[0.967, 1.000]`) and `agent-b` achieved `0.9968`
+  ($\text{SD} = 0.0065$, range `[0.983, 1.000]`; pooled mean `0.9964`,
+  $\text{SD} = 0.0087$). The `0.0007` mean gap is less than one-tenth of a
+  standard deviation and reflects minor phrasing differences on invented-source
+  rewrites rather than superior factual recall.
+- **Required sample size (power analysis):** Using a two-sided two-proportion
+  power calculation ($\alpha = 0.05$, power $1 - \beta = 0.80$), detecting a
+  10-percentage-point difference in recall (95 % vs 85 %) requires roughly
+  **141 independent fakes per detector** (~15.7× this game's $n = 9$). Even a
+  large 15-percentage-point difference (90 % vs 75 %) requires **100 fakes per
+  detector**. Moreover, fakes within the same passage share a topic and context
+  (clustered observations), which reduces the *effective* sample size even
+  further below $n = 9$.
+
+### 8.2 Model homogeneity and self-play bias
+
+Both sessions ran the same model family (`agent-a` and `agent-b`). In
+adversarial evaluation, homogeneous self-play introduces two opposing biases:
+
+1. **Symmetric knowledge calibration:** Any textbook fact easily recalled by the
+   faker to synthesize a perturbation is equally accessible to the detector from
+   parametric memory. This favors the detector on well-known historical and
+   scientific topics ("the solar system", "the Roman Empire", "history of the
+   printing press") and drives the observed ceiling effect.
+2. **Correlated blind spots (unobserved errors):** Because neither agent had
+   access to external verification or web search, a shared pretraining
+   misconception would pass unchallenged as a "true" background sentence.
+   Evaluating only against the faker's key measures *agreement with the faker's
+   label*, not absolute ground truth across all sentences in the passage.
+
+### 8.3 Construct validity of embedding-based scoring
+
+Using `paraphrase-multilingual-MiniLM-L12-v2` cosine similarity (`0.75` claim,
+`0.80` correction) makes scoring deterministic and fast, but introduces
+well-documented construct-validity limits (a classic **Goodhart / proxy-metric**
+mismatch):
+
+- **False negatives on valid paraphrases (paraphrase penalty):** Concise or
+  structurally restructured corrections can fall below `0.80` despite being
+  factually exact (demonstrated in `tools/samples/sample-answer-spam.json`,
+  where `"Atkinson and Shiffrin, 1968."` scored `0.71`). This explains why
+  *invented source* produced the lowest correction cosines (`0.967`, `0.983`):
+  removing a fabricated authority forces sentence-level rewriting.
+- **False positives on subtle factual errors (numerical/polarity insensitivity):**
+  Dense sentence embeddings weight topical and lexical overlap heavily. Swapping
+  a single digit or comparator while keeping the sentence frame intact (e.g.,
+  `"about 50 copies"` vs `"about 49 copies"`, or `"1782"` vs `"1781"`) can
+  produce cosine similarity well above `0.80` despite being factually wrong.
+- **Implication:** Embedding cosine is well-suited for *claim localization*
+  (matching a quoted sentence to a key entry) but is an imperfect standalone
+  oracle for *correction veracity*. Combining cosine matching with explicit
+  number/entity comparison or natural language inference (NLI) / human audit
+  substantially reduces proxy error.
+
+### 8.4 Threats to internal, external, and protocol validity
+
+- **Single-referee design (no inter-rater reliability):** Because one student
+  served as the sole referee, inter-rater agreement (e.g., Cohen's $\kappa$) on
+  ambiguous appeals or topic difficulty could not be measured.
+- **Topic-domain external validity:** All three topics were mainstream
+  encyclopedic subjects heavily represented in pretraining corpora. Results do
+  not generalize to recent events, niche technical standards, primary-source
+  citations, or adversarial multi-sentence inconsistencies.
+- **Scope of cryptographic commitment:** SHA-256 hashing (`tools/keyhash.py`)
+  guarantees *binding tamper-evidence* after step 2—proving the faker did not
+  alter `keys/rR-x.json` after reading the detector's answer. However, a hash
+  cannot verify that non-keyed sentences are factually true, that `truth` fields
+  are objectively accurate, or that cross-platform line-ending conversions
+  (LF vs CRLF on Windows) will not cause false disqualifications unless line
+  endings are pinned (see `.gitattributes` and `README.md`).
+
+### 8.5 Recommendations for future replications
+
+1. **Increase statistical power:** Run at least 100–150 fakes per detector across
+   diverse topics (with clustered/mixed-effects analysis by passage and topic).
+2. **Eliminate self-play homogeneity:** Pair distinct model families or
+   capability tiers as faker and detector, and evaluate against an independent,
+   externally fact-checked corpus rather than self-authored ground truth alone.
+3. **Calibrate difficulty off the ceiling:** Introduce harder perturbation
+   classes (plausible non-textbook numbers, subtle temporal shifts, cross-sentence
+   contradictions, and realistic near-miss citations) and include zero-fake
+   control passages to measure false-positive calibration directly.
+4. **Upgrade grading validity:** Retain cosine matching for claim alignment, but
+   supplement correction grading with structured entity/numeric verification,
+   NLI entailment checks, and blinded dual-referee adjudication on appeals.
+
+## 9. Reproduce
+
+macOS / Linux (bash/zsh):
 ```bash
 uv run tools/make_debate_png.py . debate.png      # rebuilds the figure from saved results
 uv run tools/score_turn.py agent-a/keys/r3-a.json agent-a/turns/r3-a-answer.json
 uv run tools/keyhash.py agent-a/turns/r3-b-key-received.json --check "$(cat agent-a/turns/r3-b-hash.txt)"
+pytest -v
+```
+
+Windows (PowerShell):
+```powershell
+uv run tools/make_debate_png.py . debate.png
+uv run tools/score_turn.py agent-a/keys/r3-a.json agent-a/turns/r3-a-answer.json
+uv run tools/keyhash.py agent-a/turns/r3-b-key-received.json --check (Get-Content agent-a/turns/r3-b-hash.txt -Raw).Trim()
+py -m pytest -v
 ```
