@@ -1,0 +1,10 @@
+# Enforce LF line endings across macOS, Linux, and Windows so SHA-256
+# byte-exact key verification (tools/keyhash.py) remains reproducible
+# regardless of Git's core.autocrlf setting on Windows.
+* text=auto eol=lf
+*.json text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+*.csv text eol=lf
+*.py text eol=lf
+*.png binary

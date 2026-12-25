@@ -123,7 +123,19 @@ def append_row(path, res, detector, appeal):
                     res["half"], res["missed"], res["fp"], res["score"], appeal])
 
 
+def _configure_utf8_stdio() -> None:
+    """Ensure UTF-8 output on Windows terminals using legacy code pages."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+
+
 def main(argv=None):
+    _configure_utf8_stdio()
     p = argparse.ArgumentParser(description="Score one turn (0-10).")
     p.add_argument("key")
     p.add_argument("answer")

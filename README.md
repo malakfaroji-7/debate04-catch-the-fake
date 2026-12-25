@@ -42,13 +42,28 @@ Finding: the short correction "Atkinson and Shiffrin, 1968." scored only 0.71,
 below 0.80, so it counted as *half* even though it is correct. Detectors should
 write full sentences, and fakers can use `--confirm` or the human appeal.
 
-Reproduce:
+Reproduce (macOS / Linux — bash/zsh):
 ```bash
 uv run tools/score_turn.py tools/samples/sample-key.json tools/samples/sample-answer.json
 uv run tools/keyhash.py tools/samples/sample-key.json
+pytest -v
 ```
 
-## Starting the two agents (macOS)
+Reproduce (Windows — PowerShell):
+```powershell
+uv run tools/score_turn.py tools/samples/sample-key.json tools/samples/sample-answer.json
+uv run tools/keyhash.py tools/samples/sample-key.json
+# PowerShell built-in SHA-256 equivalent of `shasum -a 256`:
+(Get-FileHash tools/samples/sample-key.json -Algorithm SHA256).Hash.ToLower()
+# Verify a committed game key hash in PowerShell:
+uv run tools/keyhash.py agent-a/turns/r3-b-key-received.json --check (Get-Content agent-a/turns/r3-b-hash.txt -Raw).Trim()
+# Run the automated test suite (with Python/uv):
+py -m pytest -v
+```
+
+## Starting the two agents
+
+### macOS / Linux (Terminal)
 
 Open **Terminal** and use two tabs (⌘T), one per agent:
 
@@ -60,6 +75,20 @@ cd ~/AI-Course/Debate04/agent-a && claude --name agent-a
 cd ~/AI-Course/Debate04/agent-b && claude --name agent-b
 ```
 
+### Windows (PowerShell / Windows Terminal)
+
+Open **Windows Terminal** (PowerShell 5.1+ or PowerShell 7+) and open two tabs (`Ctrl+Shift+T`), one per agent:
+
+```powershell
+# Tab 1 (agent-a)
+Set-Location "$HOME\Desktop\debate04-catch-the-fake\agent-a"
+claude --name agent-a
+
+# Tab 2 (agent-b)
+Set-Location "$HOME\Desktop\debate04-catch-the-fake\agent-b"
+claude --name agent-b
+```
+
 In each session, type: `Read CLAUDE.md and ../RULES.md, then reply "ready".`
 Optional: type `/remote-control` to run the game from your phone or claude.ai/code.
 To start round 1, type in **agent-a**:
@@ -68,17 +97,48 @@ To start round 1, type in **agent-a**:
 
 ## Setup
 
-Requirements: macOS, [Claude Code](https://claude.com/claude-code) (`claude`), and
-[uv](https://docs.astral.sh/uv/). `uv run` installs each script's dependencies
-(sentence-transformers, rapidfuzz, matplotlib) on first use. The class tool
+Requirements: Windows (PowerShell 5.1+ / 7+), macOS, or Linux; Python 3.10+;
+[Claude Code](https://claude.com/claude-code) (`claude`); and
+[uv](https://docs.astral.sh/uv/) (or a local Python environment with `pytest` and
+`matplotlib`). `uv run` installs each script's dependencies
+(`sentence-transformers`, `rapidfuzz`, `matplotlib`) on first use. The class tool
 `../L08/judge_tools.py` is used if present.
 
 1. Clone or copy the course folder so that `Debate04/` and `L08/` sit side by side.
-2. Check the tools work: run the two "Reproduce" commands above.
+2. Check the tools work: run the "Reproduce" commands above for your shell.
 3. Start the two agents as described in "Starting the two agents".
 4. The referee starts each round in the faker's session, for example
    `Start round 2, turn 3 (r2-a). Topic: <topic>. N = 3.`
-5. After the game, rebuild the figure: `uv run tools/make_debate_png.py . debate.png`.
+5. After the game, rebuild the figure:
+   - bash/zsh: `uv run tools/make_debate_png.py . debate.png`
+   - PowerShell: `uv run tools/make_debate_png.py . debate.png` (or `py tools/make_debate_png.py . debate.png`)
+
+### Windows line endings (LF vs CRLF)
+
+`tools/keyhash.py` hashes **exact file bytes** with SHA-256. On Windows, Git's
+default `core.autocrlf=true` can convert LF (`\n`) to CRLF (`\r\n`) on checkout,
+which changes the SHA-256 digest of committed key files.
+
+- This repository includes `.gitattributes` enforcing `eol=lf` on JSON, text,
+  Markdown, CSV, and Python files so hashes match across operating systems.
+- If you cloned before `.gitattributes` was added, refresh line endings with:
+  ```powershell
+  git add --renormalize .
+  ```
+  or re-checkout with LF preserved (`git config core.autocrlf false`).
+- When saving a revealed key in PowerShell during a live turn, write UTF-8
+  **without BOM** and preserve LF newlines (avoid Windows PowerShell 5.1's
+  `Out-File` / `Set-Content` defaults, which add CRLF and/or a UTF-8 BOM):
+  ```powershell
+  [System.IO.File]::WriteAllText(
+      (Resolve-Path .).Path + "\turns\r1-b-key-received.json",
+      $keyText.Replace("`r`n", "`n"),
+      [System.Text.UTF8Encoding]::new($false)
+  )
+  ```
+- If `keyhash.py --check` detects a CRLF-only mismatch, it still exits with code
+  `1` (`MISMATCH`) to preserve cryptographic strictness, and prints a diagnostic
+  hint pointing to CRLF line endings.
 
 ## Results
 
