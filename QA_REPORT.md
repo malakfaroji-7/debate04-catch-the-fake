@@ -9,13 +9,13 @@
 
 | Area | Status | Evidence |
 |---|---|---|
-| Scoring engine (`tools/score_turn.py`) | **PASS** | 16 automated tests covering formula, thresholds, `--confirm`, spam clipping, greedy 1-to-1 matching, CSV append, CLI, and malformed input guards |
-| Key hash verification (`tools/keyhash.py`) | **PASS** | 23 automated tests covering chunked SHA-256, CLI modes, tampering, re-indentation, CRLF sensitivity, and all 12 committed/received key files |
-| Graph generation (`tools/make_debate_png.py`) | **PASS** | 10 automated tests covering real repo data, missed fakes, zero-claim turns, low correction cosines, duplicate fake types, and mismatch errors + live matplotlib PNG render verified |
-| Windows & PowerShell compatibility | **PASS** | 5 automated tests verifying `.gitattributes` LF enforcement, CRLF diagnostic hint (strict exit 1 preserved), and Unicode/Hebrew filenames & claims |
-| Recorded game data integrity | **PASS** | All 6 turns in `scoreboard.csv` match saved score JSON files (`30/30` each, `0` FP) and all 6 key commitments match their LF SHA-256 hashes |
+| Scoring engine (`tools/score_turn.py`) | **PASS** | 17 automated tests (`test_score_turn.py`, `test_score_turn_cli.py`) covering formula, thresholds, `--confirm`, spam clipping, greedy 1-to-1 matching, CSV append, CLI, and malformed input guards |
+| Key hash verification (`tools/keyhash.py`) | **PASS** | 23 automated tests covering chunked SHA-256, CLI modes, tampering, re-indentation, CRLF sensitivity, and all 12 committed/received key files directly on disk |
+| Graph generation (`tools/make_debate_png.py`, `tools/debate_metrics.py`) | **PASS** | 9 automated tests covering real repo data, missed fakes, zero-claim turns, low correction cosines, duplicate fake types, and mismatch errors + live matplotlib PNG render verified |
+| Windows, PowerShell & Part D compliance | **PASS** | 6 automated tests verifying `.gitattributes` LF enforcement, CRLF diagnostic hint (strict exit 1 preserved), Unicode/Hebrew filenames & claims, and ≤ 150 lines per Python file |
+| Recorded game data integrity | **PASS** | All 6 turns in `scoreboard.csv` match saved score JSON files (`30/30` each, `0` FP) and all 6 key commitments match their SHA-256 hashes (both Git blobs and local working tree) |
 
-**Total automated tests:** `54 passed, 0 failed` (`pytest -v`, Python 3.14.5 on Windows).
+**Total automated tests:** `55 passed, 0 failed` (`pytest -v`, Python 3.14.5 on Windows).
 
 ---
 
@@ -57,10 +57,11 @@ Additional statistical audit of `debate.md` §8:
 
 | Test Suite | Tests | Scope |
 |---|---:|---|
-| `tests/test_keyhash.py` | 23 | `file_hash`, chunk boundaries, CLI flags, tamper/whitespace/CRLF detection, all 12 recorded key files |
-| `tests/test_score_turn.py` | 16 | Scoring formula, thresholds (`0.75` / `0.80`), `--confirm`, spam clipping, greedy matching, malformed inputs, CSV append, CLI, 6-turn consistency |
-| `tests/test_make_debate_png.py` | 10 | Safe precision/recall, dynamic x-limits, missed fakes, duplicate types, scoreboard mismatch detection, `--dry-run`, missing-dir exit |
-| `tests/test_windows_compat.py` | 5 | `.gitattributes` LF rules, CRLF diagnostic hint (strict exit `1`), Unicode/Hebrew filenames and claims |
+| `tests/test_keyhash.py` | 23 | `file_hash`, chunk boundaries, CLI flags, tamper/whitespace/CRLF detection, all 12 recorded key files directly on disk |
+| `tests/test_score_turn.py` | 9 | Core scoring formula, thresholds (`0.75` / `0.80`), `--confirm`, spam clipping, greedy matching, malformed inputs |
+| `tests/test_score_turn_cli.py` | 8 | CSV append, CLI `--out`/`--append`/`--detector`, missing/invalid JSON, empty corrections, dict claims, 6-turn consistency |
+| `tests/test_make_debate_png.py` | 9 | Safe precision/recall, dynamic x-limits, missed fakes, duplicate types, scoreboard mismatch detection, `--dry-run`, missing-dir exit |
+| `tests/test_windows_compat.py` | 6 | `.gitattributes` LF rules, CRLF diagnostic hint (strict exit `1`), Unicode/Hebrew filenames & claims, ≤ 150-line Python compliance |
 
 ### Verification Commands
 

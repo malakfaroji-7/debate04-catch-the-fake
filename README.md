@@ -18,6 +18,7 @@ Debate04/
 ├── tools/
 │   ├── keyhash.py           SHA-256 of the exact key file bytes; --check HASH
 │   ├── score_turn.py        cosine matching (0.75 claim / 0.80 correction), score 0-10
+│   ├── debate_metrics.py    safe turn-metric calculations and scoreboard/score loader
 │   ├── make_debate_png.py   rebuilds debate.png from saved score files + scoreboard.csv
 │   └── samples/             made-up key + answers for testing (not game turns)
 ├── agent-a/  CLAUDE.md · .claude/settings.json · keys/ · turns/
@@ -207,6 +208,28 @@ committed hash gives `MATCH`, `exit=0`. The re-score is 10.0 / 10.
 ![Final scoreboard.csv](screenshots/05-scoreboard.png)
 
 ![debate.png opened in Preview](screenshots/05b-debate-png.png)
+
+## Contributors
+
+The original 6-turn experiment was executed as an approved individual submission
+by a single human referee (`malakfaroji-7`); all original game artifacts
+(`agent-a/`, `agent-b/`, `scoreboard.csv`, `debate.png`, `screenshots/`, and
+`RULES.md`) remain unchanged from commit `950a6fa`. Post-game quality assurance,
+automated tests, cross-platform support, and extended statistical analysis were
+added in subsequent commits by `shamssabbagh`.
+
+- **Malak Faroji (`malakfaroji-7`)**: Designed and ran the original Debate04
+  "Catch the Fake" match (3 rounds × 2 turns between `agent-a` and `agent-b`
+  with one human referee), produced all recorded keys, texts, answers, scores,
+  `scoreboard.csv`, `debate.png`, session screenshots/evidence, `RULES.md`, the
+  initial `tools/` scripts, and the initial `debate.md` report.
+- **Shams Sabbagh (`shamssabbagh`)**: Conducted post-game QA and compliance
+  improvements, including the automated `pytest` suite (`tests/`), graph
+  edge-case hardening and modularization (`tools/debate_metrics.py`,
+  `tools/make_debate_png.py`, `tools/score_turn.py`), Windows/PowerShell
+  compatibility and `.gitattributes` LF enforcement, expanded statistical
+  limitations and power analysis in `debate.md` (§8), and contributor/QA
+  documentation (`QA_REPORT.md`, `CONTRIBUTING.md`).
 
 ## Quality Assurance and Contributing
 

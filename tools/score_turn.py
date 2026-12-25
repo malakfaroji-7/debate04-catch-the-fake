@@ -8,24 +8,12 @@ Usage:
     uv run tools/score_turn.py KEY.json ANSWER.json [--confirm ID ...]
         [--out SCORE.json] [--append scoreboard.csv --detector agent-b]
 
-KEY.json    {"round", "faker", "topic", "fakes": [{"id","type","fake","truth"}]}
-ANSWER.json [{"claim": ..., "correction": ...}, ...]
-
 Matching (one-to-one, greedy by highest cosine):
-    detected  = cosine(claim, fake) >= 0.75
-    caught    = detected and cosine(correction, truth) >= 0.80
-                (or the faker confirms the correction in writing: --confirm ID)
-    half      = detected, correction wrong or missing
-    missed    = fake with no matching claim
-    fp        = claim that matches no fake (false accusation)
-score = max(0, 10 * (caught + 0.5 * half) / N - fp)
-Cosine comes from ../L08/judge_tools.py (read-only import), same model as class.
+    detected = cosine(claim, fake) >= 0.75
+    caught   = detected and (cosine(correction, truth) >= 0.80 or --confirm ID)
+    score    = max(0, 10 * (caught + 0.5 * half) / N - fp)
 """
-import argparse
-import csv
-import json
-import os
-import sys
+import argparse, csv, json, os, sys
 
 CLAIM_T, CORR_T = 0.75, 0.80
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,8 +22,8 @@ L08 = os.path.normpath(os.path.join(HERE, "..", "..", "L08"))
 if os.path.isfile(os.path.join(L08, "judge_tools.py")):
     sys.dont_write_bytecode = True  # never write __pycache__ into L08
     sys.path.insert(0, L08)
-    from judge_tools import cosine_sim  # noqa: E402  (L08 is never modified)
-else:  # fallback: same model, used only if L08 is not next to this folder
+    from judge_tools import cosine_sim  # noqa: E402
+else:
     _m = None
 
     def cosine_sim(a: str, b: str) -> float:
@@ -47,50 +35,50 @@ else:  # fallback: same model, used only if L08 is not next to this folder
         return float(util.cos_sim(e[0], e[1]).item())
 
 
+def _configure_utf8_stdio() -> None:
+    for s in (sys.stdout, sys.stderr):
+        if callable(getattr(s, "reconfigure", None)):
+            try: s.reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError): pass
+
+
 def load(path):
     try:
-        with open(path, encoding="utf-8") as fh:
-            return json.load(fh)
+        with open(path, encoding="utf-8") as fh: return json.load(fh)
     except (OSError, json.JSONDecodeError) as e:
         sys.exit(f"error: cannot read {path}: {e}")
 
 
-def score_turn(key: dict, answer: list, confirmed=()) -> dict:
-    if not isinstance(key, dict):
-        raise ValueError("key must be a JSON object")
+def _validate_inputs(key, answer):
+    if not isinstance(key, dict): raise ValueError("key must be a JSON object")
     fakes = key.get("fakes")
-    if not isinstance(fakes, list) or not fakes:
-        raise ValueError("key has no 'fakes'")
+    if not isinstance(fakes, list) or not fakes: raise ValueError("key has no 'fakes'")
     for idx, f in enumerate(fakes):
         if not isinstance(f, dict) or "fake" not in f or "truth" not in f:
             raise ValueError(f"fake entry {idx} must include 'fake' and 'truth'")
-
-    if isinstance(answer, dict):
-        claims = answer.get("claims", [])
-    elif isinstance(answer, list):
-        claims = answer
-    else:
-        raise ValueError("answer must be a JSON list or an object with 'claims'")
+    claims = answer.get("claims", []) if isinstance(answer, dict) else answer
     if not isinstance(claims, list):
-        raise ValueError("'claims' in answer must be a list")
+        raise ValueError("answer must be a JSON list or an object with 'claims'")
     for idx, c in enumerate(claims):
-        if not isinstance(c, dict):
-            raise ValueError(f"claim entry {idx} must be a JSON object")
+        if not isinstance(c, dict): raise ValueError(f"claim entry {idx} must be a JSON object")
+    return fakes, claims
 
+
+def score_turn(key: dict, answer: list, confirmed=()) -> dict:
+    fakes, claims = _validate_inputs(key, answer)
     n = len(fakes)
     pairs = sorted(((cosine_sim((c.get("claim") or "").strip(), f["fake"]), ci, fi)
                     for ci, c in enumerate(claims) for fi, f in enumerate(fakes)),
                    reverse=True)
-    match, used = {}, set()  # fake index -> (claim index, cosine)
+    match, used = {}, set()
     for sim, ci, fi in pairs:
         if sim >= CLAIM_T and fi not in match and ci not in used:
-            match[fi] = (ci, sim)
-            used.add(ci)
+            match[fi], _ = (ci, sim), used.add(ci)
     per_fake, caught, half = [], 0, 0
     for fi, f in enumerate(fakes):
         row = {"id": f.get("id", fi + 1), "type": f.get("type", "?")}
         if fi not in match:
-            row.update(status="missed")
+            row["status"] = "missed"
         else:
             ci, sim = match[fi]
             corr = (claims[ci].get("correction") or "").strip()
@@ -123,24 +111,12 @@ def append_row(path, res, detector, appeal):
                     res["half"], res["missed"], res["fp"], res["score"], appeal])
 
 
-def _configure_utf8_stdio() -> None:
-    """Ensure UTF-8 output on Windows terminals using legacy code pages."""
-    for stream in (sys.stdout, sys.stderr):
-        reconfigure = getattr(stream, "reconfigure", None)
-        if callable(reconfigure):
-            try:
-                reconfigure(encoding="utf-8", errors="replace")
-            except (OSError, ValueError):
-                pass
-
-
 def main(argv=None):
     _configure_utf8_stdio()
     p = argparse.ArgumentParser(description="Score one turn (0-10).")
     p.add_argument("key")
     p.add_argument("answer")
-    p.add_argument("--confirm", type=int, nargs="*", default=[],
-                   help="fake ids whose correction the faker accepts in writing")
+    p.add_argument("--confirm", type=int, nargs="*", default=[])
     p.add_argument("--out", help="write the full result JSON here")
     p.add_argument("--append", metavar="CSV", help="append a row to scoreboard")
     p.add_argument("--detector", help="detector name for the scoreboard row")

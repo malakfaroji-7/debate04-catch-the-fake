@@ -5,7 +5,7 @@ Thank you for helping improve the tooling, reproducibility, and documentation of
 
 ## Contributors
 
-- **Original game execution, protocol, and artifacts:** `malakfaroji-7`
+- **Original game execution, protocol, and artifacts:** Malak Faroji (`malakfaroji-7`)
 - **Automated testing, graph edge-case hardening, Windows/PowerShell support,
   expanded statistical discussion, and QA documentation:** Shams Sabbagh
   (`shamssabbagh`)

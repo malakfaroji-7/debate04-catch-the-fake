@@ -120,3 +120,18 @@ class TestUnicodeAndWindowsPaths:
         assert "CAUGHT" in out
         saved = json.loads(out_path.read_text(encoding="utf-8"))
         assert saved["score"] == 10.0
+
+
+class TestRepoCompliance:
+    def test_all_python_files_within_150_line_limit(self):
+        py_files = sorted(
+            p for p in REPO_ROOT.rglob("*.py")
+            if ".venv" not in p.parts and "__pycache__" not in p.parts
+        )
+        assert py_files, "expected Python files in repository"
+        over_limit = {
+            str(p.relative_to(REPO_ROOT)): len(p.read_text(encoding="utf-8").splitlines())
+            for p in py_files
+            if len(p.read_text(encoding="utf-8").splitlines()) > 150
+        }
+        assert over_limit == {}, f"Python files exceeding 150 lines: {over_limit}"
